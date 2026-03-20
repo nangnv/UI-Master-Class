@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Design Masterclass — The Complete Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f0e8;
+    --cream: #faf7f2;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --rust: #c44b2b;
+    --sage: #4a6741;
+    --slate: #2d3a4a;
+    --mist: #8a9aaa;
+    --accent: #1a3a5c;
+
+    --step-1: #c44b2b;
+    --step-2: #c9a84c;
+    --step-3: #4a6741;
+    --step-4: #1a3a5c;
+    --step-5: #7a3b6e;
+    --step-6: #2d6b5a;
+    --step-7: #8b4513;
+    --step-8: #3d3d8a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--ink);
+    color: var(--paper);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.6;
+  }
+
+  /* ─── HERO ─────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 60px 40px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, #1a1a2e 0%, var(--ink) 70%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.15;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 500px; height: 500px; background: #c9a84c; top: -100px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: #c44b2b; bottom: -80px; right: -80px; animation-delay: -4s; }
+  .orb-3 { width: 300px; height: 300px; background: #1a3a5c; top: 30%; left: 50%; animation-delay: -8s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 800;
+    line-height: 0.92;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title .line-1 { display: block; color: var(--paper); }
+  .hero-title .line-2 { display: block; color: transparent; -webkit-text-stroke: 1px var(--gold); }
+  .hero-title .line-3 { display: block; color: var(--paper); opacity: 0.25; }
+
+  .hero-subtitle {
+    font-size: clamp(16px, 2vw, 20px);
+    font-style: italic;
+    color: var(--mist);
+    text-align: center;
+    max-width: 560px;
+    line-height: 1.7;
+    margin-top: 32px;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s forwards;
+  }
+
+  .hero-badge {
+    margin-top: 48px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 8px 16px;
+    text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1.5s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.6); }
+  }
+
+  /* ─── PROCESS STEPS ─────────────────────── */
+  .steps-wrapper {
+    background: var(--cream);
+    color: var(--ink);
+  }
+
+  /* PHASE HEADER */
+  .phase-header {
+    padding: 80px 60px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .phase-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .phase-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(0,0,0,0.1);
+  }
+
+  /* STEP CARDS */
+  .step {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 60px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .step.visible { opacity: 1; transform: translateY(0); }
+  .step.reverse { direction: rtl; }
+  .step.reverse > * { direction: ltr; }
+
+  .step-number-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .step-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 120px;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px;
+    opacity: 0.12;
+    margin-bottom: -20px;
+  }
+
+  .step-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .step-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 1px solid currentColor;
+    flex-shrink: 0;
+  }
+
+  .step-phase-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid currentColor;
+    opacity: 0.7;
+  }
+
+  .step h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .step-tagline {
+    font-size: 18px;
+    font-style: italic;
+    opacity: 0.6;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  .step p {
+    font-size: 17px;
+    line-height: 1.85;
+    opacity: 0.8;
+    margin-bottom: 16px;
+  }
+
+  /* CARD VISUAL */
+  .step-card {
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.12);
+  }
+
+  .card-inner {
+    padding: 40px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 8px;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .check-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    margin-top: 2px;
+    color: white;
+    font-weight: bold;
+  }
+
+  /* Color Palette visual */
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .swatch {
+    height: 60px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .swatch span {
+    position: absolute;
+    bottom: -18px;
+    left: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    opacity: 0.5;
+    white-space: nowrap;
+  }
+
+  /* Typography specimen */
+  .type-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .type-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    padding-bottom: 12px;
+  }
+  .type-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    opacity: 0.4;
+    min-width: 60px;
+    text-transform: uppercase;
+  }
+  .type-sample { line-height: 1.2; }
+
+  /* Grid visual */
+  .grid-demo {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .grid-col {
+    height: 80px;
+    border-radius: 2px;
+    opacity: 0.15;
+  }
+  .grid-col.active { opacity: 0.8; }
+  .grid-col.span2 { grid-column: span 2; }
+  .grid-col.span3 { grid-column: span 3; }
+  .grid-col.span4 { grid-column: span 4; }
+
+  /* Wireframe sketch */
+  .wireframe {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wf-bar {
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(0,0,0,0.1);
+  }
+  .wf-card {
+    height: 60px;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.06);
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .wf-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .wf-hero {
+    height: 120px;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .wf-btn {
+    height: 28px;
+    width: 80px;
+    border-radius: 3px;
+    background: rgba(0,0,0,0.15);
+  }
+  .wf-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .wf-dot { width: 40px; height: 8px; border-radius: 2px; background: rgba(0,0,0,0.1); }
+
+  /* Interaction states */
+  .states-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .state-box {
+    padding: 16px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .state-label { font-family: 'DM Mono', monospace; font-size: 9px; opacity: 0.5; margin-top: 8px; letter-spacing: 0.15em; text-transform: uppercase; }
+
+  /* Token table */
+  .token-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .token-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.04);
+    border-radius: 3px;
+  }
+  .token-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+  .token-name { font-family: 'DM Mono', monospace; font-size: 11px; flex: 1; }
+  .token-val { font-family: 'DM Mono', monospace; font-size: 11px; opacity: 0.5; }
+
+  /* Motion curve */
+  .motion-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .motion-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .motion-label { font-family: 'DM Mono', monospace; font-size: 10px; opacity: 0.5; min-width: 70px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .motion-track { flex: 1; height: 2px; background: rgba(0,0,0,0.1); position: relative; overflow: visible; }
+  .motion-ball {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    position: absolute;
+    top: -5px; left: 0;
+    transition: none;
+  }
+  .motion-track:hover .motion-ball { animation: slide 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes slide { from { left: 0; } to { left: calc(100% - 12px); } }
+
+  /* Test checklist */
+  .audit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .audit-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    padding: 8px;
+    background: rgba(0,0,0,0.03);
+    border-radius: 3px;
+  }
+  .audit-pass { width: 8px; height: 8px; background: var(--sage); border-radius: 50%; flex-shrink: 0; }
+  .audit-warn { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+  /* DIVIDER */
+  .phase-divider {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 60px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .divider-line { flex: 1; height: 1px; background: rgba(0,0,0,0.08); }
+  .divider-text { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mist); }
+
+  /* ─── PRINCIPLES SECTION ─────────────────── */
+  .principles {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 120px 60px;
+  }
+  .principles-inner { max-width: 1400px; margin: 0 auto; }
+  .principles-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+  .principles-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .principles-header h2 em {
+    color: var(--gold);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2em;
+  }
+  .principles-header p {
+    font-size: 18px;
+    font-style: italic;
+    color: var(--mist);
+    max-width: 500px;
+    margin: 16px auto 0;
+    line-height: 1.7;
+  }
+
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .principle-card {
+    padding: 48px 40px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .principle-card:hover { background: rgba(255,255,255,0.06); }
+  .principle-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .principle-card:nth-child(1)::before { background: var(--step-1); }
+  .principle-card:nth-child(2)::before { background: var(--step-2); }
+  .principle-card:nth-child(3)::before { background: var(--step-3); }
+  .principle-card:nth-child(4)::before { background: var(--step-4); }
+  .principle-card:nth-child(5)::before { background: var(--step-5); }
+  .principle-card:nth-child(6)::before { background: var(--step-6); }
+  .p-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.08);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .p-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 12px;
+  }
+  .p-desc {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--mist);
+  }
+
+  /* ─── TOOLS SECTION ─────────────────────── */
+  .tools-section {
+    background: var(--cream);
+    color: var(--ink);
+    padding: 120px 60px;
+  }
+  .tools-inner { max-width: 1400px; margin: 0 auto; }
+  .tools-header {
+    margin-bottom: 60px;
+  }
+  .tools-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .tools-header p { font-size: 18px; font-style: italic; opacity: 0.6; max-width: 500px; line-height: 1.7; }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .tool-card {
+    padding: 32px;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .tool-card:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+  .tool-emoji { font-size: 28px; margin-bottom: 16px; display: block; }
+  .tool-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .tool-role { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.4; margin-bottom: 12px; }
+  .tool-desc { font-size: 14px; line-height: 1.65; opacity: 0.7; }
+
+  /* ─── FOOTER ─────────────────────────────── */
+  .footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 80px 60px;
+    text-align: center;
+    border-top: 1px solid rgba(201,168,76,0.2);
+  }
+  .footer-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-style: italic;
+    font-weight: 300;
+    margin-bottom: 24px;
+    color: var(--gold-light);
+  }
+  .footer-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mist);
+  }
+
+  /* ─── ANIMATIONS ─────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STEP COLOR THEMES */
+  .step-1-theme { color: var(--step-1); }
+  .step-2-theme { color: var(--step-2); }
+  .step-3-theme { color: var(--step-3); }
+  .step-4-theme { color: var(--step-4); }
+  .step-5-theme { color: var(--step-5); }
+  .step-6-theme { color: var(--step-6); }
+  .step-7-theme { color: var(--step-7); }
+  .step-8-theme { color: var(--step-8); }
+
+  .card-1 { background: #fff8f5; }
+  .card-2 { background: #fdf9ef; }
+  .card-3 { background: #f5f9f4; }
+  .card-4 { background: #f4f7fb; }
+  .card-5 { background: #faf4f9; }
+  .card-6 { background: #f4faf8; }
+  .card-7 { background: #faf6f2; }
+  .card-8 { background: #f5f5fc; }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .step { grid-template-columns: 1fr; padding: 0 30px 60px; }
+    .step.reverse { direction: ltr; }
+    .principles-grid { grid-template-columns: 1fr; }
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .phase-header { padding: 60px 30px 30px; }
+    .principles, .tools-section { padding: 80px 30px; }
+  }
+
+  @media (max-width: 600px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 24px; }
+    .audit-grid { grid-template-columns: 1fr; }
+    .states-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ═══════════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="hero-orb orb-3"></div>
+
+  <p class="hero-eyebrow">The Complete Professional Process</p>
+  <h1 class="hero-title">
+    <span class="line-1">UI Design</span>
+    <span class="line-2">Masterclass</span>
+    <span class="line-3">Excellence</span>
+  </h1>
+  <p class="hero-subtitle">
+    From blank canvas to award-winning product — the precise, opinionated process
+    that separates ordinary interfaces from unforgettable experiences.
+  </p>
+  <div class="hero-badge">
+    <span class="badge">8 Phases</span>
+    <span class="badge">World-Class Standards</span>
+    <span class="badge">Web & App</span>
+    <span class="badge">Figma · Code · Research</span>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll to begin</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ STEPS -->
+<div class="steps-wrapper">
+
+  <!-- PHASE 1: DISCOVER -->
+  <div class="phase-header">
+    <div class="phase-label">Phase I — Foundation</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step" id="step1">
+    <div class="step-number-col">
+      <div class="step-number step-1-theme">01</div>
+      <div class="step-meta">
+        <div class="step-icon step-1-theme">🔍</div>
+        <span class="step-phase-tag step-1-theme">Discover</span>
+      </div>
+      <h2>Research & Strategy</h2>
+      <p class="step-tagline">Understand before you invent. The most dangerous designer is one who skips this phase.</p>
+      <p>Every great design begins with ruthless curiosity. Before touching a pixel, you must understand the business goal, the user's mental model, and the competitive landscape with surgical precision.</p>
+      <p>Conduct user interviews (5–8 is sufficient for patterns). Map the existing user journey — both what they <em>do</em> and what they <em>feel</em>. Define success metrics. Without this, you're designing guesswork.</p>
+    </div>
+    <div class="step-card card-1">
+      <div class="card-inner">
+        <p class="card-title">Research Checklist</p>
+        <ul class="checklist">
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Stakeholder interviews</strong> — business goals, constraints, success metrics</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>User interviews</strong> (5–8 users) — needs, frustrations, mental models</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Competitive audit</strong> — 5 competitors, screenshot every key flow</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Heuristic evaluation</strong> — if redesigning an existing product</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Define personas</strong> (2–3) — real archetypes, not fictional characters</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Journey map</strong> — current state with emotional highs and lows</span></li>
+          <li><span class="check-dot" style="background:var(--step-1)">✓</span><span><strong>Design brief</strong> — single page, signed off by all stakeholders</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step reverse" id="step2">
+    <div class="step-number-col">
+      <div class="step-number step-2-theme">02</div>
+      <div class="step-meta">
+        <div class="step-icon step-2-theme">🎨</div>
+        <span class="step-phase-tag step-2-theme">Define</span>
+      </div>
+      <h2>Visual Direction & Moodboarding</h2>
+      <p class="step-tagline">Choose an emotion before choosing a color. Tone is strategy.</p>
+      <p>Before opening Figma, build a visual language in your mind. What feeling should the product evoke the moment a user lands on it? Trust? Delight? Urgency? Power? That emotion drives every decision from palette to motion.</p>
+      <p>Collect 20–30 references — not just UI, but architecture, fashion, film stills, editorial design. Great UI designers steal from everywhere but the UI world.</p>
+    </div>
+    <div class="step-card card-2">
+      <div class="card-inner">
+        <p class="card-title">Color Language</p>
+        <div class="palette-grid">
+          <div class="swatch" style="background:#0a0a0f;"><span>#0a0a0f</span></div>
+          <div class="swatch" style="background:#1a3a5c;"><span>#1a3a5c</span></div>
+          <div class="swatch" style="background:#c9a84c;"><span>#c9a84c</span></div>
+          <div class="swatch" style="background:#c44b2b;"><span>#c44b2b</span></div>
+          <div class="swatch" style="background:#f5f0e8;"><span>#f5f0e8</span></div>
+        </div>
+        <br>
+        <p class="card-title" style="margin-top:28px">Aesthetic Directions</p>
+        <ul class="checklist">
+          <li><span class="check-dot" style="background:var(--step-2)">→</span><span><strong>Luxury / Editorial</strong> — Serif type, gold, generous white space</span></li>
+          <li><span class="check-dot" style="background:var(--step-2)">→</span><span><strong>Brutalist / Raw</strong> — Stark contrast, bold type, no decoration</span></li>
+          <li><span class="check-dot" style="background:var(--step-2)">→</span><span><strong>Organic / Natural</strong> — Warm tones, texture, imperfect geometry</span></li>
+          <li><span class="check-dot" style="background:var(--step-2)">→</span><span><strong>Retro-futuristic</strong> — Dark + neon, grid lines, terminal feel</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="phase-divider"><div class="divider-line"></div><div class="divider-text">Phase II — Architecture</div><div class="divider-line"></div></div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="step-number-col">
+      <div class="step-number step-3-theme">03</div>
+      <div class="step-meta">
+        <div class="step-icon step-3-theme">📐</div>
+        <span class="step-phase-tag step-3-theme">Architecture</span>
+      </div>
+      <h2>Information Architecture & User Flows</h2>
+      <p class="step-tagline">Structure is invisible when it's right. It's a wall when it's wrong.</p>
+      <p>Map every possible path a user can take. Define the site/app hierarchy. Every screen should have one primary action — if you can't name it in 5 words, simplify. Card sort with real users if navigation isn't obvious.</p>
+      <p>Use a 4px base grid, 8pt spacing system. Establish breakpoints early: mobile-first means deciding what to <em>remove</em>, not just resize.</p>
+    </div>
+    <div class="step-card card-3">
+      <div class="card-inner">
+        <p class="card-title">Grid System — 12 Columns</p>
+        <div class="grid-demo">
+          <div class="grid-col active span4" style="background:var(--step-3); border-radius:3px;"></div>
+          <div class="grid-col active span4" style="background:var(--step-3); border-radius:3px;"></div>
+          <div class="grid-col active span4" style="background:var(--step-3); border-radius:3px;"></div>
+          <div class="grid-col active span3" style="background:var(--step-3); border-radius:3px; opacity:0.5;"></div>
+          <div class="grid-col active span9" style="background:var(--step-3); border-radius:3px; opacity:0.3;"></div>
+          <div class="grid-col active span2" style="background:var(--step-3); border-radius:3px; opacity:0.2;"></div>
+          <div class="grid-col active span4" style="background:var(--step-3); border-radius:3px; opacity:0.2;"></div>
+          <div class="grid-col active span4" style="background:var(--step-3); border-radius:3px; opacity:0.2;"></div>
+          <div class="grid-col active span2" style="background:var(--step-3); border-radius:3px; opacity:0.2;"></div>
+        </div>
+        <br>
+        <p class="card-title" style="margin-top:16px">Spacing Scale (8pt)</p>
+        <div style="display:flex; gap:8px; align-items:flex-end; margin-top:12px;">
+          <div style="background:var(--step-3); width:8px; height:8px; border-radius:2px; opacity:0.8;"></div>
+          <div style="background:var(--step-3); width:16px; height:16px; border-radius:2px; opacity:0.7;"></div>
+          <div style="background:var(--step-3); width:24px; height:24px; border-radius:2px; opacity:0.6;"></div>
+          <div style="background:var(--step-3); width:32px; height:32px; border-radius:2px; opacity:0.5;"></div>
+          <div style="background:var(--step-3); width:48px; height:48px; border-radius:2px; opacity:0.4;"></div>
+          <div style="background:var(--step-3); width:64px; height:64px; border-radius:2px; opacity:0.3;"></div>
+          <div style="font-family:'DM Mono',monospace; font-size:9px; opacity:0.4; letter-spacing:0.1em; margin-left:4px;">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96px</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step reverse" id="step4">
+    <div class="step-number-col">
+      <div class="step-number step-4-theme">04</div>
+      <div class="step-meta">
+        <div class="step-icon step-4-theme">✏️</div>
+        <span class="step-phase-tag step-4-theme">Wireframe</span>
+      </div>
+      <h2>Wireframing & Low-Fidelity Prototypes</h2>
+      <p class="step-tagline">Lo-fi first. Never fall in love with your first layout.</p>
+      <p>Start with paper sketches or Lo-fi wireframes. Never wireframe in color — grey forces you to solve layout, not aesthetics. Aim for 3 different layout approaches for every key screen before committing.</p>
+      <p>Test wireframes with 3 users. You'll catch 80% of usability issues before writing a single line of polished design. This saves days of expensive rework.</p>
+    </div>
+    <div class="step-card card-4">
+      <div class="card-inner">
+        <p class="card-title">Lo-Fi Screen Sketch</p>
+        <div class="wireframe">
+          <div class="wf-nav">
+            <div class="wf-dot" style="width:60px;"></div>
+            <div style="flex:1;"></div>
+            <div class="wf-dot"></div>
+            <div class="wf-dot"></div>
+            <div class="wf-dot"></div>
+            <div class="wf-dot" style="width:60px; background:rgba(0,0,0,0.2);"></div>
+          </div>
+          <div class="wf-hero">
+            <div class="wf-bar" style="width:60%; height:14px;"></div>
+            <div class="wf-bar" style="width:40%; height:10px;"></div>
+            <div class="wf-btn"></div>
+          </div>
+          <div class="wf-row">
+            <div class="wf-card"></div>
+            <div class="wf-card"></div>
+            <div class="wf-card"></div>
+          </div>
+          <div class="wf-bar" style="width:40%; height:12px;"></div>
+          <div class="wf-card" style="height:40px;"></div>
+          <div class="wf-row">
+            <div class="wf-card" style="height:80px;"></div>
+            <div class="wf-card" style="height:80px;"></div>
+            <div class="wf-card" style="height:80px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="phase-divider"><div class="divider-line"></div><div class="divider-text">Phase III — Craft</div><div class="divider-line"></div></div>
+
+  <!-- STEP 5 -->
+  <div class="step" id="step5">
+    <div class="step-number-col">
+      <div class="step-number step-5-theme">05</div>
+      <div class="step-meta">
+        <div class="step-icon step-5-theme">🔠</div>
+        <span class="step-phase-tag step-5-theme">Visual Design</span>
+      </div>
+      <h2>Typography System & Design Tokens</h2>
+      <p class="step-tagline">Typography is 85% of design. Everything else is decoration.</p>
+      <p>Choose 2 typefaces maximum. One for display (personality), one for body (readability). Build a type scale using a perfect fourth ratio (1.333×). Every value in your design — color, spacing, radius, shadow — becomes a <strong>token</strong>, not a raw number.</p>
+      <p>Tokens aren't overhead — they're the difference between a design system and a pile of screens. Semantic naming: <code style="font-family:'DM Mono',monospace; font-size:13px; background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:3px;">color.action.primary</code>, not <code style="font-family:'DM Mono',monospace; font-size:13px; background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:3px;">#3B82F6</code>.</p>
+    </div>
+    <div class="step-card card-5">
+      <div class="card-inner">
+        <p class="card-title">Type Scale</p>
+        <div class="type-spec">
+          <div class="type-row">
+            <span class="type-label">Display</span>
+            <span class="type-sample" style="font-family:'Syne',sans-serif; font-size:36px; font-weight:800; line-height:1;">Hero Heading</span>
+          </div>
+          <div class="type-row">
+            <span class="type-label">H1</span>
+            <span class="type-sample" style="font-family:'Syne',sans-serif; font-size:28px; font-weight:700;">Section Title</span>
+          </div>
+          <div class="type-row">
+            <span class="type-label">H2</span>
+            <span class="type-sample" style="font-family:'Syne',sans-serif; font-size:22px; font-weight:600;">Subsection</span>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Body</span>
+            <span class="type-sample" style="font-family:'Cormorant Garamond',serif; font-size:17px; line-height:1.8;">The body of your product lives here.</span>
+          </div>
+          <div class="type-row">
+            <span class="type-label">Label</span>
+            <span class="type-sample" style="font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase;">UI LABEL · META</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step reverse" id="step6">
+    <div class="step-number-col">
+      <div class="step-number step-6-theme">06</div>
+      <div class="step-meta">
+        <div class="step-icon step-6-theme">⚡</div>
+        <span class="step-phase-tag step-6-theme">Interaction</span>
+      </div>
+      <h2>Interaction Design & Motion</h2>
+      <p class="step-tagline">Motion is not decoration. It's communication.</p>
+      <p>Every state change, every transition, every micro-interaction tells the user a story about what just happened. Snappy response (under 100ms) feels instant. Easing curves signal physicality. Never animate for animation's sake — animate to guide attention.</p>
+      <p>Design all 7 states for every component: default, hover, focus, active, disabled, loading, error. Missing states ship as bugs.</p>
+    </div>
+    <div class="step-card card-6">
+      <div class="card-inner">
+        <p class="card-title">Component States</p>
+        <div class="states-grid">
+          <div class="state-box" style="background:var(--step-6); color:white;">
+            <div style="font-size:13px; font-weight:600;">Default</div>
+            <div class="state-label">Ready</div>
+          </div>
+          <div class="state-box" style="background:rgba(46,107,90,0.15); border:2px solid var(--step-6);">
+            <div style="font-size:13px; font-weight:600;">Hover</div>
+            <div class="state-label">Affordance</div>
+          </div>
+          <div class="state-box" style="background:rgba(46,107,90,0.1); outline:3px solid #4a9a80; outline-offset:2px; border-radius:2px;">
+            <div style="font-size:13px; font-weight:600;">Focus</div>
+            <div class="state-label">A11y</div>
+          </div>
+          <div class="state-box" style="background:rgba(46,107,90,0.3);">
+            <div style="font-size:13px; font-weight:600;">Active</div>
+            <div class="state-label">Press</div>
+          </div>
+          <div class="state-box" style="background:rgba(0,0,0,0.04); opacity:0.4;">
+            <div style="font-size:13px; font-weight:600;">Disabled</div>
+            <div class="state-label">Inactive</div>
+          </div>
+          <div class="state-box" style="background:rgba(196,75,43,0.08); border:1px solid var(--rust);">
+            <div style="font-size:13px; font-weight:600; color:var(--rust);">Error</div>
+            <div class="state-label">Feedback</div>
+          </div>
+        </div>
+        <br>
+        <p class="card-title" style="margin-top:8px;">Easing Curves (hover to play)</p>
+        <div class="motion-demo">
+          <div class="motion-row">
+            <span class="motion-label">Ease Out</span>
+            <div class="motion-track"><div class="motion-ball" style="background:var(--step-6); animation: slide 1s cubic-bezier(0,0,0.2,1) infinite alternate;"></div></div>
+          </div>
+          <div class="motion-row">
+            <span class="motion-label">Spring</span>
+            <div class="motion-track"><div class="motion-ball" style="background:var(--step-2); animation: slide 1.2s cubic-bezier(0.34,1.56,0.64,1) infinite alternate; animation-delay:0.3s;"></div></div>
+          </div>
+          <div class="motion-row">
+            <span class="motion-label">Sharp</span>
+            <div class="motion-track"><div class="motion-ball" style="background:var(--step-1); animation: slide 0.3s cubic-bezier(0.4,0,0.6,1) infinite alternate; animation-delay:0.6s;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="phase-divider"><div class="divider-line"></div><div class="divider-text">Phase IV — Ship & Evolve</div><div class="divider-line"></div></div>
+
+  <!-- STEP 7 -->
+  <div class="step" id="step7">
+    <div class="step-number-col">
+      <div class="step-number step-7-theme">07</div>
+      <div class="step-meta">
+        <div class="step-icon step-7-theme">🧪</div>
+        <span class="step-phase-tag step-7-theme">Test</span>
+      </div>
+      <h2>Usability Testing & QA</h2>
+      <p class="step-tagline">Your design is a hypothesis. Testing is the proof.</p>
+      <p>Run 5 usability tests with your target persona. Observe without guiding. Every moment of hesitation is a design problem. Measure task completion rate, time-on-task, and error rate — not just "did they like it?"</p>
+      <p>Verify WCAG AA contrast on every text element. Test at 3 breakpoints. Hand off with annotations, not assumptions. The developer-designer relationship is sacred — respect it.</p>
+    </div>
+    <div class="step-card card-7">
+      <div class="card-inner">
+        <p class="card-title">Pre-launch Audit</p>
+        <div class="audit-grid">
+          <div class="audit-item"><span class="audit-pass"></span> WCAG AA contrast ≥4.5:1</div>
+          <div class="audit-item"><span class="audit-pass"></span> Touch targets ≥44×44px</div>
+          <div class="audit-item"><span class="audit-pass"></span> Focus states visible</div>
+          <div class="audit-item"><span class="audit-pass"></span> Alt text on images</div>
+          <div class="audit-item"><span class="audit-pass"></span> Empty states designed</div>
+          <div class="audit-item"><span class="audit-pass"></span> Error states designed</div>
+          <div class="audit-item"><span class="audit-pass"></span> Loading states designed</div>
+          <div class="audit-item"><span class="audit-warn"></span> Mobile tested on device</div>
+          <div class="audit-item"><span class="audit-pass"></span> Reduced motion support</div>
+          <div class="audit-item"><span class="audit-warn"></span> Dark mode (if promised)</div>
+          <div class="audit-item"><span class="audit-pass"></span> Tokens documented</div>
+          <div class="audit-item"><span class="audit-pass"></span> Handoff annotations done</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="step reverse" id="step8">
+    <div class="step-number-col">
+      <div class="step-number step-8-theme">08</div>
+      <div class="step-meta">
+        <div class="step-icon step-8-theme">♻️</div>
+        <span class="step-phase-tag step-8-theme">Evolve</span>
+      </div>
+      <h2>Design System & Continuous Iteration</h2>
+      <p class="step-tagline">A product is never finished. It just reaches its next version.</p>
+      <p>After launch, the work accelerates. Instrument everything with analytics — heatmaps, session recordings, funnel analysis. Set up A/B testing for every hypothesis. A great product compounds: each release makes the next one cheaper.</p>
+      <p>Build your component library as you go. Every new pattern added to the system pays dividends on every future screen. A design system is the highest ROI investment a product team can make.</p>
+    </div>
+    <div class="step-card card-8">
+      <div class="card-inner">
+        <p class="card-title">Design System Tokens</p>
+        <div class="token-list">
+          <div class="token-row">
+            <div class="token-dot" style="background:#0a0a0f;"></div>
+            <span class="token-name">color.base.ink</span>
+            <span class="token-val">#0a0a0f</span>
+          </div>
+          <div class="token-row">
+            <div class="token-dot" style="background:#c9a84c;"></div>
+            <span class="token-name">color.action.primary</span>
+            <span class="token-val">color.gold.500</span>
+          </div>
+          <div class="token-row">
+            <div class="token-dot" style="background:#c44b2b;"></div>
+            <span class="token-name">color.status.error</span>
+            <span class="token-val">color.rust.600</span>
+          </div>
+          <div class="token-row">
+            <div class="token-dot" style="background:transparent; border:1px solid #ccc;"></div>
+            <span class="token-name">spacing.component.md</span>
+            <span class="token-val">16px → 2×base</span>
+          </div>
+          <div class="token-row">
+            <div class="token-dot" style="background:transparent; border:1px solid #ccc; border-radius:4px;"></div>
+            <span class="token-name">radius.card.default</span>
+            <span class="token-val">8px</span>
+          </div>
+          <div class="token-row">
+            <div class="token-dot" style="background:rgba(0,0,0,0.08); box-shadow:0 4px 12px rgba(0,0,0,0.12);"></div>
+            <span class="token-name">shadow.elevation.2</span>
+            <span class="token-val">0 4px 12px …</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- end steps-wrapper -->
+
+<!-- ═══════════════════════════════════════════ PRINCIPLES -->
+<section class="principles">
+  <div class="principles-inner">
+    <div class="principles-header">
+      <h2>The <em>7 Laws</em><br>of Exceptional UI</h2>
+      <p>The principles every award-winning designer internalizes — not as rules to follow, but as instincts to develop.</p>
+    </div>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <div class="p-num">01</div>
+        <div class="p-title">Hierarchy Before Beauty</div>
+        <div class="p-desc">Every screen must answer: "What is the one thing you want the user to do?" If you can't answer instantly, redesign the hierarchy. Visual weight, size, contrast, and whitespace are your tools.</div>
+      </div>
+      <div class="principle-card">
+        <div class="p-num">02</div>
+        <div class="p-title">Consistency Creates Trust</div>
+        <div class="p-desc">Inconsistency reads as carelessness. Every spacing deviation, every rogue color, every font exception erodes user confidence. Surprise users only when that surprise adds value — not by accident.</div>
+      </div>
+      <div class="principle-card">
+        <div class="p-num">03</div>
+        <div class="p-title">Accessibility Is Not Optional</div>
+        <div class="p-desc">WCAG AA is your floor, not your ceiling. Focus states, color contrast, touch targets, screen reader support — these aren't edge cases. 15% of humans have a disability. Design for all of them.</div>
+      </div>
+      <div class="principle-card">
+        <div class="p-num">04</div>
+        <div class="p-title">Content Drives Layout</div>
+        <div class="p-desc">Never design with lorem ipsum. Real content reveals the real problems. The size of a button, the length of a card title, the weight of an error message — these only become visible with real data.</div>
+      </div>
+      <div class="principle-card">
+        <div class="p-num">05</div>
+        <div class="p-title">Design All States</div>
+        <div class="p-desc">The happy path is only 20% of what a user will see. Empty states, loading, error, partial data, long strings, 1000-item lists, disabled flows — all of these must be designed, not discovered in production.</div>
+      </div>
+      <div class="principle-card">
+        <div class="p-num">06</div>
+        <div class="p-title">Tokens Are Law</div>
+        <div class="p-desc">The moment you hardcode a hex value, a spacing number, or a font size outside the token system, you introduce design debt. Token-first thinking makes your design infinitely maintainable and scale-ready.</div>
+      </div>
+      <div class="principles-grid" style="grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px;">
+        <div class="principle-card" style="border-top-color: var(--step-7);">
+          <div class="p-num">07</div>
+          <div class="p-title">Simplify Without Losing Soul</div>
+          <div class="p-desc">The temptation is always to strip away until nothing is left. But the difference between minimal and cold, between clean and sterile, is character. Keep what makes it feel like your product. Remove everything else.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ TOOLS -->
+<section class="tools-section">
+  <div class="tools-inner">
+    <div class="tools-header">
+      <h2>The Master's Toolkit</h2>
+      <p>The tools that every world-class UI designer deploys — and how to use them with intent, not habit.</p>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <span class="tool-emoji">🎯</span>
+        <div class="tool-name">Figma</div>
+        <div class="tool-role">Primary Design Tool</div>
+        <div class="tool-desc">Master Auto Layout, Variables, and component properties. Your design system lives here. Use the naming convention: <code style="font-family:'DM Mono',monospace;">Component/Variant/State</code>.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">🗂️</span>
+        <div class="tool-name">FigJam / Miro</div>
+        <div class="tool-role">Strategy & Research</div>
+        <div class="tool-desc">Journey maps, user flows, affinity diagrams, stakeholder workshops. The whiteboard where all thinking happens before pixels.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">🔬</span>
+        <div class="tool-name">Maze / UserTesting</div>
+        <div class="tool-role">Validation</div>
+        <div class="tool-desc">Unmoderated usability tests at scale. Task success, click maps, heatmaps. Quantify what feels subjective. Never ship without testing.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">📊</span>
+        <div class="tool-name">Hotjar / Mixpanel</div>
+        <div class="tool-role">Post-launch Analytics</div>
+        <div class="tool-desc">Session recordings, heatmaps, funnel analysis. The feedback loop that closes the design cycle. Every deploy is an experiment.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">⚡</span>
+        <div class="tool-name">Framer / Protopie</div>
+        <div class="tool-role">High-fidelity Prototyping</div>
+        <div class="tool-desc">When Figma prototyping isn't enough. Complex conditional logic, real data, physics-based motion — sell the vision before building it.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">🎨</span>
+        <div class="tool-name">Adobe CC / Affinity</div>
+        <div class="tool-role">Visual Production</div>
+        <div class="tool-desc">Illustrations, photo editing, custom icons, brand assets. UI designers who can't touch Photoshop are leaving quality on the table.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">💻</span>
+        <div class="tool-name">VS Code + React</div>
+        <div class="tool-role">Code Prototyping</div>
+        <div class="tool-desc">The best UI designers can prototype in code. Not to replace engineers, but to prove what's possible and communicate with precision.</div>
+      </div>
+      <div class="tool-card">
+        <span class="tool-emoji">🌐</span>
+        <div class="tool-name">Storybook</div>
+        <div class="tool-role">Component Documentation</div>
+        <div class="tool-desc">The living bridge between design system and code. Every component, every state, every variant — documented, interactive, permanent.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ FOOTER -->
+<footer class="footer">
+  <p class="footer-title">"Design is not how it looks.<br>Design is how it <em>works</em>."</p>
+  <p class="footer-sub">— The complete UI design process · 8 phases · World-class standards</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .tool-card, .principle-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '16px';
+      cursor.style.height = '16px';
+      ring.style.width = '52px';
+      ring.style.height = '52px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '8px';
+      cursor.style.height = '8px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
